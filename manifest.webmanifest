@@ -1,0 +1,27 @@
+{
+  "name": "Agenda CRAN — Portal do Profissional",
+  "short_name": "Agenda CRAN",
+  "description": "Agenda e pacientes vinculados aos profissionais do CRAN.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f7f6",
+  "theme_color": "#0d4f57",
+  "orientation": "any",
+  "lang": "pt-BR",
+  "categories": ["medical", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

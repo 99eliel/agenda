@@ -1,0 +1,132 @@
+{
+  "aviso": "Todos os nomes, telefones e registros deste arquivo são fictícios e destinados somente a testes.",
+  "profissional": {
+    "nome": "Dra. Marina Alves",
+    "especialidade": "Fisioterapia"
+  },
+  "pacientes": [
+    {
+      "id": "pac-demo-01",
+      "nome": "Ana Paula Ribeiro",
+      "telefone": "64900000001",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Pós-operatório",
+      "classificacao": "Prioritário",
+      "modalidade": "Presencial"
+    },
+    {
+      "id": "pac-demo-02",
+      "nome": "João Victor Nunes",
+      "telefone": "64900000002",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "AVC",
+      "classificacao": "Urgência",
+      "modalidade": "Domiciliar"
+    },
+    {
+      "id": "pac-demo-03",
+      "nome": "Maria Helena Costa",
+      "telefone": "64900000003",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Respiratório",
+      "classificacao": "Prioritário",
+      "modalidade": "Presencial"
+    },
+    {
+      "id": "pac-demo-04",
+      "nome": "Lucas Gabriel Souza",
+      "telefone": "64900000004",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Geral",
+      "classificacao": "Eletivo",
+      "modalidade": "Presencial"
+    },
+    {
+      "id": "pac-demo-05",
+      "nome": "Tereza Alves Ferreira",
+      "telefone": "64900000005",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Pós-operatório",
+      "classificacao": "Prioritário",
+      "modalidade": "Presencial"
+    },
+    {
+      "id": "pac-demo-06",
+      "nome": "Rafael Henrique Lima",
+      "telefone": "64900000006",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Geral",
+      "classificacao": "Eletivo",
+      "modalidade": "Presencial"
+    },
+    {
+      "id": "pac-demo-07",
+      "nome": "Camila Martins Rocha",
+      "telefone": "64900000007",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "Respiratório",
+      "classificacao": "Prioritário",
+      "modalidade": "Domiciliar"
+    },
+    {
+      "id": "pac-demo-08",
+      "nome": "José Antônio Pereira",
+      "telefone": "64900000008",
+      "especialidade": "Fisioterapia",
+      "tipoAtendimento": "AVC",
+      "classificacao": "Prioritário",
+      "modalidade": "Presencial"
+    }
+  ],
+  "agendamentos": [
+    {
+      "pacienteId": "pac-demo-01",
+      "pacienteNome": "Ana Paula Ribeiro",
+      "data": "2026-07-21",
+      "horario": "07:00",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-02",
+      "pacienteNome": "João Victor Nunes",
+      "data": "2026-07-21",
+      "horario": "08:15",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-03",
+      "pacienteNome": "Maria Helena Costa",
+      "data": "2026-07-21",
+      "horario": "09:30",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-05",
+      "pacienteNome": "Tereza Alves Ferreira",
+      "data": "2026-07-21",
+      "horario": "10:45",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-06",
+      "pacienteNome": "Rafael Henrique Lima",
+      "data": "2026-07-21",
+      "horario": "12:00",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-07",
+      "pacienteNome": "Camila Martins Rocha",
+      "data": "2026-07-22",
+      "horario": "07:30",
+      "status": "agendado"
+    },
+    {
+      "pacienteId": "pac-demo-08",
+      "pacienteNome": "José Antônio Pereira",
+      "data": "2026-07-22",
+      "horario": "09:00",
+      "status": "agendado"
+    }
+  ]
+}

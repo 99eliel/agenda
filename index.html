@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d4f57">
+  <meta name="description" content="Agenda CRAN — portal PWA exclusivo para profissionais acompanharem pacientes e atendimentos.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Agenda CRAN">
+  <title>Agenda CRAN — Portal do Profissional</title>
+  <link rel="manifest" href="manifest.webmanifest?v=1.0.0">
+  <link rel="icon" href="icon-192.png?v=1.0.0">
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.0.0">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body>
+  <div id="loading-screen" class="loading-screen" aria-live="polite">
+    <div class="brand-symbol small" aria-hidden="true">
+      <span class="symbol-calendar"></span>
+      <span class="symbol-cross"></span>
+    </div>
+    <div class="loading-ring"></div>
+    <p>Preparando sua agenda...</p>
+  </div>
+
+  <main id="login-view" class="login-view hidden">
+    <section class="login-visual">
+      <div class="login-brand">
+        <div class="brand-symbol" aria-hidden="true">
+          <span class="symbol-calendar"></span>
+          <span class="symbol-cross"></span>
+        </div>
+        <div>
+          <span>CRAN</span>
+          <strong>Agenda Profissional</strong>
+        </div>
+      </div>
+
+      <div class="login-copy">
+        <span class="eyebrow">Portal exclusivo da equipe</span>
+        <h1>Sua rotina de atendimentos, simples e organizada.</h1>
+        <p>Veja os pacientes atribuídos, acompanhe os horários do dia e registre presença, falta ou cancelamento pelo celular.</p>
+      </div>
+
+      <div class="login-benefits">
+        <article><span>01</span><div><strong>Somente o necessário</strong><p>Sem fila, arquivo morto ou áreas administrativas.</p></div></article>
+        <article><span>02</span><div><strong>Dados sincronizados</strong><p>Alterações aparecem no sistema principal do CRAN.</p></div></article>
+        <article><span>03</span><div><strong>Instalável como aplicativo</strong><p>Use no celular, tablet ou computador.</p></div></article>
+      </div>
+
+      <div class="developer-credit login-credit">
+        <span>Desenvolvimento e cessão de uso</span>
+        <strong>Sistema desenvolvido e emprestado por Eliel do Carmo</strong>
+      </div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="mobile-brand">
+          <div class="brand-symbol small" aria-hidden="true"><span class="symbol-calendar"></span><span class="symbol-cross"></span></div>
+          <div><span>CRAN</span><strong>Agenda Profissional</strong></div>
+        </div>
+        <span class="eyebrow">Acesso do profissional</span>
+        <h2>Entre na sua agenda</h2>
+        <p class="login-intro">Use o mesmo e-mail e senha vinculados ao seu cadastro no Sistema CRAN.</p>
+
+        <form id="login-form" novalidate>
+          <label>E-mail profissional
+            <input id="login-email" type="email" autocomplete="username" placeholder="nome@exemplo.com" required>
+          </label>
+          <label>Senha
+            <div class="password-field">
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+              <button id="toggle-password" type="button" class="icon-button" aria-label="Mostrar ou ocultar senha">👁</button>
+            </div>
+          </label>
+          <button class="primary-button wide" type="submit">Entrar no portal</button>
+          <button id="forgot-password" class="text-button" type="button">Esqueci minha senha</button>
+          <p id="login-message" class="form-message" role="alert"></p>
+        </form>
+
+        <div class="demo-box">
+          <div><span>Teste imediato</span><strong>Conheça o portal com dados simulados</strong><p>O modo demonstração não grava nada no Firebase.</p></div>
+          <button id="demo-button" class="secondary-button wide" type="button">Abrir demonstração</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="brand-symbol small" aria-hidden="true"><span class="symbol-calendar"></span><span class="symbol-cross"></span></div>
+        <div><span>CRAN</span><strong>Agenda Profissional</strong></div>
+      </div>
+
+      <nav id="desktop-nav" class="desktop-nav">
+        <button data-page="home" class="active"><span>⌂</span> Início</button>
+        <button data-page="agenda"><span>▦</span> Agenda</button>
+        <button data-page="patients"><span>♙</span> Meus pacientes</button>
+        <button data-page="profile"><span>●</span> Meu perfil</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div id="sync-status" class="sync-status"><span></span><strong>Sincronizado</strong></div>
+        <button id="install-button-side" class="install-button hidden" type="button">Instalar aplicativo</button>
+        <button id="logout-button-side" class="logout-button" type="button">Sair da conta</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span id="page-kicker">Portal do profissional</span>
+          <h1 id="page-title">Início</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-button" class="round-button" type="button" title="Atualizar dados" aria-label="Atualizar dados">↻</button>
+          <button id="install-button" class="round-button hidden" type="button" title="Instalar aplicativo" aria-label="Instalar aplicativo">↓</button>
+          <button id="profile-button" class="profile-chip" type="button" data-page="profile">
+            <span id="user-avatar">PR</span>
+            <div><strong id="user-name">Profissional</strong><small id="user-specialty">CRAN</small></div>
+          </button>
+        </div>
+      </header>
+
+      <div class="developer-credit app-credit">
+        <span>Uso institucional</span>
+        <strong>Sistema desenvolvido e emprestado por Eliel do Carmo</strong>
+      </div>
+
+      <section id="demo-banner" class="demo-banner hidden">
+        <div><strong>Modo demonstração ativo</strong><span>Todos os pacientes e horários exibidos são fictícios e ficam somente neste dispositivo.</span></div>
+        <button id="reset-demo" type="button">Reiniciar dados</button>
+      </section>
+
+      <section id="page-content" class="page-content" aria-live="polite"></section>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navegação principal">
+      <button data-page="home" class="active"><span>⌂</span><small>Início</small></button>
+      <button data-page="agenda"><span>▦</span><small>Agenda</small></button>
+      <button data-page="patients"><span>♙</span><small>Pacientes</small></button>
+      <button data-page="profile"><span>●</span><small>Perfil</small></button>
+    </nav>
+  </div>
+
+  <dialog id="app-dialog" class="app-dialog">
+    <form id="dialog-form" method="dialog">
+      <header>
+        <div><span id="dialog-kicker">Atendimento</span><h2 id="dialog-title">Detalhes</h2><p id="dialog-subtitle"></p></div>
+        <button id="dialog-close" class="dialog-close" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div id="dialog-body" class="dialog-body"></div>
+      <footer id="dialog-footer" class="dialog-footer"></footer>
+    </form>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="update-banner" class="update-banner hidden">
+    <span>Uma nova versão do aplicativo está disponível.</span>
+    <button id="update-button" type="button">Atualizar agora</button>
+  </div>
+
+  <script type="module" src="app.js?v=1.0.0"></script>
+</body>
+</html>
