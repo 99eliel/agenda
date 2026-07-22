@@ -8,15 +8,17 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
+  orderBy,
   serverTimestamp,
   updateDoc,
   where
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { auth, db } from "./firebase-config.js";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const DEMO_ACTIVE_KEY = "cranAgendaDemoActive";
 const DEMO_DATA_KEY = "cranAgendaDemoDataV1";
 
@@ -47,6 +49,7 @@ const state = {
     appointments: false
   },
   listeners: [],
+  appointmentWindow: { start: "", end: "" },
   deferredInstallPrompt: null,
   registration: null
 };
@@ -463,33 +466,81 @@ async function startRealSession(user) {
   state.loaded = { patients: false, care: false, appointments: false };
   state.data = { patients: [], care: [], appointments: [] };
   showApp();
-  startRealListeners();
+  await startRealListeners(true);
 }
 
-function startRealListeners() {
+async function startRealListeners(force = false) {
   clearListeners();
   const professionalId = state.profile.profissionalId;
-  const sources = [
-    ["patients", query(collection(db, "pacientes"), where("profissionalId", "==", professionalId))],
-    ["care", query(collection(db, "atendimentos"), where("profissionalId", "==", professionalId))],
-    ["appointments", query(collection(db, "agendamentos"), where("profissionalId", "==", professionalId))]
-  ];
+  state.loaded = { patients: false, care: false, appointments: false };
+  updateSyncStatus();
 
-  sources.forEach(([key, sourceQuery]) => {
-    const unsubscribe = onSnapshot(sourceQuery, snapshot => {
-      state.data[key] = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-      state.loaded[key] = true;
-      updateSyncStatus();
-      renderCurrentPage();
-    }, error => {
-      state.loaded[key] = true;
-      updateSyncStatus(true);
-      toast(friendlyError(error), "error");
-      renderCurrentPage();
-    });
-    state.listeners.push(unsubscribe);
-  });
+  try {
+    const [patientsSnapshot, careSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "pacientes"), where("profissionalId", "==", professionalId))),
+      getDocs(query(collection(db, "atendimentos"), where("profissionalId", "==", professionalId), where("status", "in", ["ativo", "alta_solicitada"])))
+    ]);
+    state.data.patients = patientsSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    state.data.care = careSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    state.loaded.patients = true;
+    state.loaded.care = true;
+    await ensureAppointmentWindow(state.selectedDate, force);
+  } catch (error) {
+    state.loaded.patients = true;
+    state.loaded.care = true;
+    state.loaded.appointments = true;
+    updateSyncStatus(true);
+    toast(friendlyError(error), "error");
+    renderCurrentPage();
+  }
 }
+
+function appointmentWindowFor(dateISO) {
+  const base = parseISODate(dateISO || todayISO());
+  const start = new Date(base.getFullYear(), base.getMonth(), 1, 12);
+  start.setDate(start.getDate() - 31);
+  const end = new Date(base.getFullYear(), base.getMonth() + 1, 0, 12);
+  end.setDate(end.getDate() + 62);
+  return { start: dateToISO(start), end: dateToISO(end) };
+}
+
+async function ensureAppointmentWindow(dateISO, force = false) {
+  if (state.demo) return;
+  const desired = appointmentWindowFor(dateISO);
+  const inside = state.appointmentWindow.start
+    && dateISO >= state.appointmentWindow.start
+    && dateISO <= state.appointmentWindow.end;
+  if (!force && inside) return;
+
+  clearListeners();
+  state.appointmentWindow = desired;
+  state.loaded.appointments = false;
+  renderCurrentPage();
+  const professionalId = state.profile.profissionalId;
+  const sourceQuery = query(
+    collection(db, "agendamentos"),
+    where("profissionalId", "==", professionalId),
+    where("data", ">=", desired.start),
+    where("data", "<=", desired.end),
+    orderBy("data", "asc"),
+    orderBy("horario", "asc")
+  );
+
+  const unsubscribe = onSnapshot(sourceQuery, snapshot => {
+    state.data.appointments = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    state.loaded.appointments = true;
+    updateSyncStatus();
+    renderCurrentPage();
+  }, error => {
+    state.loaded.appointments = true;
+    updateSyncStatus(true);
+    toast(friendlyError(error), "error");
+    renderCurrentPage();
+  });
+  state.listeners.push(unsubscribe);
+}
+
+
 
 function updateSyncStatus(hasError = false) {
   const offline = !navigator.onLine || hasError;
@@ -654,10 +705,11 @@ function renderAgenda() {
     ${state.agendaView === "day" ? `<div class="panel">${agendaListHTML(dayItems)}</div>` : weekAgendaHTML(week)}
   `;
 
-  document.querySelectorAll("[data-date-nav]").forEach(button => button.addEventListener("click", () => {
+  document.querySelectorAll("[data-date-nav]").forEach(button => button.addEventListener("click", async () => {
     const action = button.dataset.dateNav;
     if (action === "today") state.selectedDate = todayISO();
     else state.selectedDate = addDaysISO(state.selectedDate, action === "prev" ? (state.agendaView === "week" ? -7 : -1) : (state.agendaView === "week" ? 7 : 1));
+    await ensureAppointmentWindow(state.selectedDate);
     renderAgenda();
   }));
   document.querySelectorAll("[data-agenda-view]").forEach(button => button.addEventListener("click", () => {
@@ -848,6 +900,8 @@ async function updateAppointment(item, status, note) {
     atualizadoEm: serverTimestamp(),
     atualizadoPor: state.user.uid
   });
+  const local = appointmentById(item.id);
+  if (local) { local.status = status; local.observacoes = note; }
   toast(status === previousStatus ? "Observação salva." : `Atendimento marcado como ${statusLabel(status).toLowerCase()}.`);
 }
 
@@ -932,7 +986,14 @@ async function updateCare(care, note, requestDischarge = false) {
     atualizadoEm: serverTimestamp(),
     atualizadoPor: state.user.uid
   });
+  const local = careById(care.id);
+  if (local) {
+    local.status = status;
+    local.observacoesProfissional = note;
+    local.ultimaEvolucao = evolution;
+  }
   toast(requestDischarge ? "Solicitação de alta enviada à recepção." : "Observação profissional salva.");
+  renderCurrentPage();
 }
 
 async function installApp() {
@@ -1010,8 +1071,8 @@ function bindGlobalEvents() {
       renderCurrentPage();
       toast("Dados demonstrativos atualizados na tela.");
     } else {
-      startRealListeners();
-      toast("Sincronização reiniciada.");
+      startRealListeners(true);
+      toast("Dados profissionais e período da agenda atualizados.");
     }
   });
   el.installButton.addEventListener("click", installApp);
@@ -1047,7 +1108,7 @@ function bindGlobalEvents() {
 async function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   try {
-    state.registration = await navigator.serviceWorker.register("./sw.js?v=1.0.0");
+    state.registration = await navigator.serviceWorker.register("./sw.js?v=1.1.0");
     state.registration.addEventListener("updatefound", () => {
       const worker = state.registration.installing;
       worker?.addEventListener("statechange", () => {

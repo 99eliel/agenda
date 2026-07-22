@@ -1,5 +1,5 @@
 AGENDA CRAN — PORTAL DO PROFISSIONAL
-Versão 1.0.0
+Versão 1.1.0
 Firebase: cran2026
 
 OBJETIVO
